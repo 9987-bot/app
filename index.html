@@ -1656,7 +1656,7 @@ function autoSync(){if(!S.auto||document.hidden||!D.length||S.bgOff)return;const
 $("autoCb").checked=!!S.auto;$("autoCb").addEventListener("change",e=>{S.auto=e.target.checked;save();if(S.auto)autoSync()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){svFlush();if(bgTimer){clearInterval(bgTimer);bgTimer=null}if(hTimer){clearTimeout(hTimer);hTimer=null}}else setTimeout(()=>{autoSync();hStart();if(!mBusy)mRun();bgRender()},700)});window.addEventListener("pagehide",svFlush);setInterval(autoSync,60e3);setTimeout(autoSync,1200);
 $("wdBtn").addEventListener("click",async()=>{const txt=JSON.stringify({app:"depot-widget",at:new Date().toISOString(),coins:D.map(d=>[d.t,d.id,d.q])});try{await navigator.clipboard.writeText(txt);dmsg("Für das Widget kopiert. Jetzt Scriptable öffnen und das Widget-Skript einmal starten.")}catch(e){$("box").value=txt;$("box").focus();$("box").select();dmsg("Text steht im Feld – bitte kopieren, dann Scriptable öffnen und das Skript starten.")}});
-const VER="66",VERD="21.12.2026";
+const VER="67",VERD="21.12.2026";
 function drawMv(pass){const P=[["1","24 h",8],["7","7 T",20],["30","30 T",40],["90","90 T",60]],cur=P.find(p=>p[0]===UI.mp)||P[0],N=+cur[0];
  $("srt").innerHTML=P.map(f=>`<button type="button" class="chip" data-s="${f[0]}" aria-pressed="${cur[0]===f[0]}">${f[1]}</button>`).join("");$("qnote").hidden=true;
  const rows=D.filter(pass).map(d=>{const r=retN(d,N);return{d,r,e:r!==null&&isFinite(r)&&r>-100?pnlR(d,N,r):0}}),tot=rows.reduce((a,x)=>a+x.e,0),ok=rows.filter(x=>x.r!==null&&isFinite(x.r)),up=ok.filter(x=>x.r>=0).sort((a,b)=>b.r-a.r),dn=ok.filter(x=>x.r<0).sort((a,b)=>a.r-b.r),no=rows.filter(x=>x.r===null||!isFinite(x.r)),srt=ok.map(x=>x.r).sort((a,b)=>a-b),med=srt.length?(srt[Math.floor((srt.length-1)/2)]+srt[Math.ceil((srt.length-1)/2)])/2:null,bt=btcRet(N);
@@ -2732,7 +2732,7 @@ const stkHas=()=>SK().tx.length>0;
 const scope=()=>stkHas()?(S.scope==="a"||S.scope==="all"?S.scope:"k"):"k";
 /* bekannte Kurspunkte je Aktie in Euro: Käufe, Verkäufe, eigene Kursstände, heute */
 function stkPts(c){const a=ahK(c.t);if(a){const f=a.m.length?a.m[0][0]:Infinity,o=a.d.filter(x=>x[0]<f-36e5);a.m.forEach(x=>{const l=o[o.length-1];if(l&&x[0]-l[0]>72e5)o.push([x[0]-6e4,l[1]]);o.push(x)});
-  const add=(t,v)=>{if(t>o[o.length-1][0])o.push([t,v])};a.d.forEach(x=>{if(x[0]>o[o.length-1][0]+36e5)o.push(x)});add(a.pt,a.pe);if(c.own)add(c.pt,c.pe);add(Date.now(),c.pe);return o}
+  const add=(t,v)=>{if(t>o[o.length-1][0])o.push([t,v])};a.d.forEach(x=>{if(x[0]>o[o.length-1][0]+36e5)o.push(x)});while(o.length&&o[o.length-1][0]>=a.pt)o.pop();o.push([a.pt,a.pe]);if(c.own)add(c.pt,c.pe);add(Date.now(),c.pe);return o}
  const p=[];c.tx.forEach(r=>{if((r[1]==="buy"||r[1]==="sell")&&r[3]>0&&r[4]>0)p.push([r[0]*1000,r[4]/r[3]])});c.h.forEach(x=>{if(x&&x[0]>0&&x[1]>0)p.push([+x[0],+x[1]])});p.sort((a,b)=>a[0]-b[0]);const now=Date.now();if(!p.length||now>p[p.length-1][0])p.push([now,c.pe]);return p}
 const ipol=(p,t)=>{if(t<=p[0][0])return p[0][1];for(let i=1;i<p.length;i++)if(t<=p[i][0]){const a=p[i-1],b=p[i],k=(t-a[0])/((b[0]-a[0])||1);return a[1]+(b[1]-a[1])*k}return p[p.length-1][1]};
 function stkAt(ms){let v=0,inv=0;const o={};SK().tx.slice().sort((a,b)=>a[0]-b[0]).forEach(r=>{if(r[0]*1000>ms)return;const c=o[r[2]]||(o[r[2]]={q:0,cost:0});if(r[1]==="buy"){c.q+=r[3];c.cost+=(r[4]||0)+(r[5]||0)}else if(r[1]==="sell"){const k=c.q>0?Math.min(1,r[3]/c.q):1;c.cost-=c.cost*k;c.q-=r[3]}});
