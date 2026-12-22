@@ -408,6 +408,10 @@ button:active,.mrow:active{opacity:.62}.seg .chip:active{opacity:1}
 .cba [data-cb=mark]{grid-column:1/-1}.vkb{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:14px 0 4px;gap:1px}.vkb i{position:relative;display:block;flex:none;min-width:2px;flex-shrink:1}.vkb u{position:absolute;left:0;top:0;bottom:0;width:100%}
 .vkx{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}.vkl{margin:8px 0 12px;display:grid;grid-template-columns:1fr 1fr}.vkh{display:flex;justify-content:space-between;gap:10px;font-size:15px;margin-bottom:4px}.vkh b{font-weight:600;font-variant-numeric:tabular-nums}.cbg b .up,.cbg b .dn{font-weight:inherit}
 .vkr{background:var(--fill);border-radius:12px;padding:12px;margin:0 0 4px}.vkr span,.vkr small{display:block;font-size:12px;color:var(--mut)}.vkr b{display:block;font-size:24px;font-weight:700;margin:2px 0;font-variant-numeric:tabular-nums}.vkr b.up,.cbg b .up{color:var(--up)}.vkr b.dn,.cbg b .dn{color:var(--dn)}.cbg .vkb{height:10px;margin:8px 0 2px;border-radius:5px}
+/* v69 */
+.vkt{margin-top:14px}.vks{margin:4px 0 10px}.vkz{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:2px 10px;align-items:start;padding:10px 0;border-top:.5px solid var(--ln);font-size:14px;font-variant-numeric:tabular-nums}.vkz:first-child{border-top:0}
+.vkz>i{width:22px;height:22px;border-radius:11px;color:var(--card);font-style:normal;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}.vkz b{font-weight:600;white-space:nowrap}.vkz small{display:block;font-size:12px;color:var(--mut)}.vkz .vkp{text-align:right}.vkz em{font-style:normal}.vkz .vkc{grid-column:2/-1}.vkw{margin:0 0 12px}.vkq{margin:6px 0 4px}
+.sfh{margin-top:18px}.sfh small{display:block;font-size:12px;font-weight:400;color:var(--mut)}.sfr .kls>b.up{color:var(--up)}.sfx{padding:0 0 14px}
 </style>
 </head>
 <body>
@@ -932,6 +936,11 @@ button:active,.mrow:active{opacity:.62}.seg .chip:active{opacity:1}
 <button type="button" class="lnk" id="txMore" style="margin-top:6px"></button>
 <div class="acts2"><button class="btn" type="button" id="txExp">Jahr als CSV exportieren</button></div>
 <p class="note" id="txMsg">Die CSV enthält jede verkaufte Tranche mit Anschaffungs- und Verkaufsdatum, Haltedauer, Erlös, Einstand und Gewinn sowie alle Erträge des Jahres.</p>
+</section>
+<section id="sfBox">
+<h2>Steuerfrei verkaufen: ab welchem Kurs</h2>
+<p class="note">Gezeigt werden nur Stücke, die länger als ein Jahr gehalten sind. „ab“ ist der Kurs, ab dem der gesamte Altbestand eines Coins ohne Verlust verkauft wird; jeder Euro darüber ist steuerfreier Gewinn. Antippen zeigt die Staffel. Gerechnet mit „zuerst gekauft, zuerst verkauft“, vor der Verkaufsgebühr. Rechengrundlage, keine Steuerberatung und keine Verkaufsempfehlung.</p>
+<div id="sfL"></div>
 </section>
 <section id="hfBox">
 <h2>Haltefrist und Ergebnis</h2>
@@ -1662,7 +1671,7 @@ function autoSync(){if(!S.auto||document.hidden||!D.length||S.bgOff)return;const
 $("autoCb").checked=!!S.auto;$("autoCb").addEventListener("change",e=>{S.auto=e.target.checked;save();if(S.auto)autoSync()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){svFlush();if(bgTimer){clearInterval(bgTimer);bgTimer=null}if(hTimer){clearTimeout(hTimer);hTimer=null}}else setTimeout(()=>{autoSync();hStart();if(!mBusy)mRun();bgRender()},700)});window.addEventListener("pagehide",svFlush);setInterval(autoSync,60e3);setTimeout(autoSync,1200);
 $("wdBtn").addEventListener("click",async()=>{const txt=JSON.stringify({app:"depot-widget",at:new Date().toISOString(),coins:D.map(d=>[d.t,d.id,d.q])});try{await navigator.clipboard.writeText(txt);dmsg("Für das Widget kopiert. Jetzt Scriptable öffnen und das Widget-Skript einmal starten.")}catch(e){$("box").value=txt;$("box").focus();$("box").select();dmsg("Text steht im Feld – bitte kopieren, dann Scriptable öffnen und das Skript starten.")}});
-const VER="68",VERD="22.12.2026";
+const VER="69",VERD="22.12.2026";
 function drawMv(pass){const P=[["1","24 h",8],["7","7 T",20],["30","30 T",40],["90","90 T",60]],cur=P.find(p=>p[0]===UI.mp)||P[0],N=+cur[0];
  $("srt").innerHTML=P.map(f=>`<button type="button" class="chip" data-s="${f[0]}" aria-pressed="${cur[0]===f[0]}">${f[1]}</button>`).join("");$("qnote").hidden=true;
  const rows=D.filter(pass).map(d=>{const r=retN(d,N);return{d,r,e:r!==null&&isFinite(r)&&r>-100?pnlR(d,N,r):0}}),tot=rows.reduce((a,x)=>a+x.e,0),ok=rows.filter(x=>x.r!==null&&isFinite(x.r)),up=ok.filter(x=>x.r>=0).sort((a,b)=>b.r-a.r),dn=ok.filter(x=>x.r<0).sort((a,b)=>a.r-b.r),no=rows.filter(x=>x.r===null||!isFinite(x.r)),srt=ok.map(x=>x.r).sort((a,b)=>a-b),med=srt.length?(srt[Math.floor((srt.length-1)/2)]+srt[Math.ceil((srt.length-1)/2)])/2:null,bt=btcRet(N);
@@ -3048,7 +3057,7 @@ function cbPanel(){const x=$("cbX"),d=by(SHT);if(!x||!d)return;document.querySel
 function cbGlance(d){const now=Date.now()/1000,Y=365*86400,ls=hasJr()?(jLots()[d.t]||[]).filter(l=>l.q>1e-9):[],q=ls.reduce((a,l)=>a+l.q,0),f=ls.filter(l=>now-l.ts>=Y).reduce((a,l)=>a+l.q,0),m=(v,k=0)=>eur(v,k),o=[];
  if(q>0){const p=f/q*100,by1={};ls.filter(l=>now-l.ts<Y).forEach(l=>{const k=Math.floor((l.ts+Y)/86400);by1[k]=(by1[k]||0)+l.q});const nx=Object.keys(by1).map(Number).sort((a,b)=>a-b).find(k=>by1[k]*d.p>=5),left=nx?Math.max(0,Math.ceil(nx-now/86400)):0;
   const z=vkCalc(d,100),nxt=nx?` Am ${new Date(nx*864e5).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit"})} (${left===1?"in 1 Tag":"in "+left+" Tagen"}) kommen ${m(by1[nx]*d.p)} dazu.`:"";
-  o.push(`<button type="button" class="cbg" data-vko="1"><div class="cbh"><span>Über 1 Jahr gehalten</span><b>${z.vA>.5?m(z.vA)+` · <span class="${vkC(z.gA)}">${vkS(z.gA)}</span>`:"noch nichts"} <em aria-hidden="true">›</em></b></div>${vkBar(z.L)}<small>${z.vA>.5?(z.gA>.5?"Dieser Gewinn wäre beim Verkauf steuerfrei.":z.gA<-.5?"Steuerfrei bringt hier nichts: Diese Stücke sind im Minus.":"Diese Stücke liegen etwa beim Kaufpreis."):""}${nxt}</small></button>`)}
+  o.push(`<button type="button" class="cbg" data-vko="1"><div class="cbh"><span>Über 1 Jahr gehalten</span><b>${z.vA>.5?m(z.vA)+` · <span class="${vkC(z.gA)}">${vkS(z.gA)}</span>`:"noch nichts"} <em aria-hidden="true">›</em></b></div>${vkBar(z.L)}<small>${z.vA>.5?(z.gA>.5?"Dieser Gewinn wäre beim Verkauf steuerfrei.":z.gA<-.5?`Diese Stücke sind im Minus. Steuerfreier Gewinn erst ab ${prc((z.vA-z.gA)/z.qA)} (${sg(((z.vA-z.gA)/z.vA-1)*100,0)} %).`:"Diese Stücke liegen etwa beim Kaufpreis."):""}${nxt}</small></button>`)}
  const R=ewCalc(),e=R&&R.E.find(x=>x.t===d.t);if(e&&e.e>=.01)o.push(`<button type="button" class="cbg" data-cbe="1"><div class="cbh"><span>Earn</span><b>${m(e.val,e.val<100?2:0)} <em aria-hidden="true">›</em></b></div><small>aus ${m(e.e,e.e<100?2:0)} Gutschriften${e.held>0&&d.q>0?" · "+pc(Math.min(100,e.held/d.q*100),e.held/d.q<.1?1:0)+" deines Bestands":""}</small></button>`);
  const k=S.mark[d.t];if(k&&(k.lo>0||k.hi>0))o.push(`<div class="cbg"><div class="cbh"><span>Kursmarke</span><b>${[k.lo>0?"unten "+prc(k.lo):"",k.hi>0?"oben "+prc(k.hi):""].filter(Boolean).join(" · ")}</b></div></div>`);
  return o.length?`<div class="cbw">${o.join("")}</div>`:""}
@@ -3158,6 +3167,36 @@ $("shC").addEventListener("input",e=>{if(e.target.id==="vkI"){VZ.cbS=+e.target.v
 $("shC").addEventListener("click",e=>{let b=e.target.closest("[data-vk]");if(b){VZ.cbS=+b.dataset.vk;$("vkI").value=Math.max(1,Math.round(VZ.cbS));vkUp();return}
  if(e.target.closest("[data-vko]")){VZ.cbP="sell";cbPanel();$("cbX").scrollIntoView({block:"nearest"})}});
 $("hfF").addEventListener("click",e=>{const b=e.target.closest("[data-hff]");if(b){VZ.hff=b.dataset.hff;drawHf()}});
+
+/* ===== v69: Staffel – ab welchem Kurs welcher Teil Gewinn bringt ===== */
+const vkN=x=>S.hide?"••••":x.toLocaleString("de-DE",{maximumFractionDigits:x<1?4:x<10?2:x<100?1:0}),vkD=ts=>new Date(ts*1000).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit"});
+/* Käufe in Verkaufsreihenfolge zu wenigen Stufen bündeln; über und unter 1 Jahr bleiben immer getrennt */
+function vkSt(L,q,mx){let n=q,G=[];L.forEach(l=>{if(n<=1e-12)return;const u=Math.min(n,l.q);n-=u;G.push({old:l.old,q:u,c:(l.c||0)*u/l.q,unk:l.c===null,a:l.ts,b:l.ts})});const pr=g=>g.c/g.q,df=(x,y)=>Math.abs(Math.log((pr(x)+1e-12)/(pr(y)+1e-12))),ok=i=>i>=0&&i+1<G.length&&G[i].old===G[i+1].old&&G[i].unk===G[i+1].unk,
+ mg=i=>{const x=G[i],y=G[i+1];G.splice(i,2,{old:x.old,unk:x.unk,q:x.q+y.q,c:x.c+y.c,a:Math.min(x.a,y.a),b:Math.max(x.b,y.b)})};
+ for(;;){/* Kleinststücke (unter 4 %) zum preislich näheren Nachbarn */let k=-1,s=.04*q;G.forEach((g,i)=>{if(g.q<s&&(ok(i-1)||ok(i))){s=g.q;k=i}});if(k<0)break;const l=ok(k-1),r=ok(k);mg(l&&(!r||df(G[k-1],G[k])<=df(G[k],G[k+1]))?k-1:k)}
+ for(;;){let k=-1,b=Infinity;for(let i=0;i+1<G.length;i++)if(ok(i)){const x=df(G[i],G[i+1]);if(x<b){b=x;k=i}}if(k<0||(b>.1&&G.length<=(mx||6)))break;mg(k)}
+ let Q=0,C=0;G.forEach(g=>{Q+=g.q;C+=g.c;g.p=pr(g);g.cq=Q;g.cp=C/Q});return G}
+const vkGap=(d,p)=>{const g=(p/d.p-1)*100;return g<=0?`<em class="up">jetzt erreicht</em>`:`<em>noch ${sg(g,g<10?1:0)} %</em>`};
+function vkSteps(d,G){let old=0;return`<div class="vks">${G.map((g,i)=>{const f0=g.a+365*86400,f1=g.b+365*86400,w=g.old?"über 1 Jahr: Gewinn darüber ist steuerfrei":"steuerfrei ab "+vkD(f0)+(f1-f0>864e2?", ganz ab "+vkD(f1):"");if(g.old)old++;
+ return`<div class="vkz"><i style="background:${g.unk?"var(--rst)":g.old?(d.p>=g.p?"var(--e3)":"var(--mut)"):(d.p>=g.p?"var(--e2)":"var(--e1)")}">${i+1}</i><span><b>${vkN(g.q)} ${esc(d.t)}</b><small>${w}</small></span><span class="vkp">${g.unk?"<b>unbekannt</b><small>Kaufpreis fehlt</small>":`<b>ab ${prc(g.p)}</b><small>${vkGap(d,g.p)}</small>`}</span>${i&&!g.unk?`<small class="vkc">Stufe 1 bis ${i+1} zusammen (${vkN(g.cq)} ${esc(d.t)}): ohne Verlust ab ${prc(g.cp)}</small>`:""}</div>`}).join("")}</div>`}
+/* bester steuerfreier Verkauf heute und nötiger Kurs für den ganzen Altbestand */
+function vkFree(d){const L=vkLots(d).filter(l=>l.old);if(!L.length||L.some(l=>l.c===null))return null;let q=0,c=0,bq=0,bg=0;L.forEach(l=>{q+=l.q;c+=l.c;const g=q*d.p-c;if(g>bg){bg=g;bq=q}});return{q,c,v:q*d.p,p:c/q,bq,bg,L}}
+{const o0=vkOut;vkOut=function(d){const r=vkCalc(d,Math.max(0,Math.min(100,+VZ.cbS||0))),G=vkSt(r.L,r.q);return o0(d).replace('<div class="vkr"',`<div class="cl vkt">Ab welchem Kurs sich welcher Teil lohnt</div>${vkSteps(d,G)}${G.length>1?'<p class="sub vkw">Die Reihenfolge ist fest: Stufe 2 wird erst verkauft, wenn Stufe 1 weg ist. Entscheidend ist deshalb der Kurs „zusammen“.</p>':""}<div class="vkr"`)}}
+{const p0=vkPanel;vkPanel=function(d){return p0(d).replace('<input type="range" id="vkI"',`<label class="cbi vkq"><span>Stückzahl in ${esc(d.t)}</span><input id="vkM" type="number" inputmode="decimal" min="0" step="any"></label><input type="range" id="vkI"`)}}
+{const u0=vkUp;vkUp=function(){u0();const d=by(SHT),m=$("vkM");if(!d||!m)return;const r=vkCalc(d,+VZ.cbS||0);$("vkA").textContent=vkN(r.q)+" "+d.t+" · "+eur(r.v,0);if(document.activeElement!==m)m.value=S.hide?"":String(+r.q.toPrecision(6))}}
+$("shC").addEventListener("input",e=>{if(e.target.id!=="vkM")return;const d=by(SHT);if(!d)return;const Q=vkLots(d).reduce((a,l)=>a+l.q,0),x=Math.max(0,+e.target.value||0);VZ.cbS=Q>0?Math.min(100,x/Q*100):0;$("vkI").value=Math.max(1,Math.round(VZ.cbS));vkUp()});
+$("shC").addEventListener("change",e=>{if(e.target.id==="vkM"){e.target.blur();vkUp()}});
+/* Übersicht: alle Coins nach Abstand zum steuerfreien Gewinn */
+VZ.sfo="";
+function drawSf(){const b=$("sfL");if(!b||!hasJr())return;const R=[],N=[];D.forEach(d=>{if(!(d.p>0))return;const f=vkFree(d);if(f&&f.v>=1)R.push({d,f,g:(f.p/d.p-1)*100});else{const L=vkLots(d);if(L.length&&d.v>=5){const G=L.filter(l=>l.v>=5).sort((a,b)=>a.ts-b.ts)[0]||L[0];N.push({d,ts:G.ts+365*86400})}}});
+ const now=R.filter(r=>r.f.bg>.5).sort((a,b)=>b.f.bg-a.f.bg),rest=R.filter(r=>!(r.f.bg>.5)).sort((a,b)=>a.g-b.g),near=rest.filter(r=>r.g<=50),mid=rest.filter(r=>r.g>50&&r.g<=200),far=rest.filter(r=>r.g>200),m=(v,k=0)=>eur(v,k);
+ const row=(r,ok)=>{const o=VZ.sfo===r.d.t,f=r.f;return`<div class="sfr"><button type="button" class="kls" data-sf="${r.d.t}" aria-expanded="${o}"><span>${ico(r.d.t)}<b>${r.d.t}</b><small>${ok?vkN(f.bq)+" "+r.d.t+" für "+m(f.bq*r.d.p):vkN(f.q)+" "+r.d.t+" · "+m(f.v)}</small></span><b class="${ok?"up":""}">${ok?vkS(f.bg):"ab "+prc(f.p)}<small>${ok?"steuerfreier Gewinn":"Kurs "+prc(r.d.p)+" · noch "+sg(r.g,r.g<10?1:0)+" %"}</small></b></button>${o?`<div class="sfx">${vkSteps(r.d,vkSt(f.L,f.q,4))}<button type="button" class="btn" data-sfg="${r.d.t}">Verkauf durchrechnen</button></div>`:""}</div>`};
+ const blk=(t,s,A,ok)=>A.length?`<div class="cl sfh">${t}<small>${s}</small></div>${A.map(r=>row(r,ok)).join("")}`:"";
+ N.sort((a,b)=>a.ts-b.ts);
+ b.innerHTML=(now.length?"":'<div class="sub" style="padding:4px 0 0">Heute bringt kein Coin einen steuerfreien Gewinn.</div>')+blk("Jetzt möglich","steuerfreier Gewinn zum heutigen Kurs",now,1)+blk("In Reichweite","Kurs muss bis zu 50 % steigen",near)+blk("Weiter weg","Kurs muss 50 bis 200 % steigen",mid)+blk("Sehr weit weg","Kurs muss sich mehr als verdreifachen",far)+
+ (N.length?`<details class="wkb" style="margin-top:14px"><summary>Noch nichts über 1 Jahr: ${N.length} Coins</summary>${N.map(r=>`<div class="cr"><span>${ico(r.d.t)}<b>${r.d.t}</b></span><span>erste Stücke steuerfrei ab ${vkD(r.ts)}</span></div>`).join("")}</details>`:"")}
+$("sfL").addEventListener("click",e=>{let b=e.target.closest("[data-sfg]");if(b){const t=b.dataset.sfg,d=by(t),L=vkLots(d),Q=L.reduce((a,l)=>a+l.q,0);VZ.cbS=L.filter(l=>l.old).reduce((a,l)=>a+l.q,0)/Q*100;openSheet(t);VZ.cbP="sell";cbPanel();return}b=e.target.closest("[data-sf]");if(b){VZ.sfo=VZ.sfo===b.dataset.sf?"":b.dataset.sf;drawSf()}});
+{const h0=drawHf;drawHf=function(){h0();drawSf()}}
 
 applySub();
 render();bgRender();
